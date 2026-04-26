@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2200 vs 2400 vs 2800 Elo Chess Levels</title>
+  <style>
+    :root {
+      --ink: #181818;
+      --muted: #5f625d;
+      --paper: #f7f4ec;
+      --panel: #fffdf7;
+      --line: #d9d1c0;
+      --accent: #b34032;
+      --accent-2: #2e6f6a;
+      --accent-3: #9a7b22;
+      --dark: #11110f;
+      --white: #ffffff;
+      --shadow: 0 18px 40px rgba(28, 23, 12, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.55;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .hero {
+      min-height: 84vh;
+      display: grid;
+      align-items: end;
+      position: relative;
+      isolation: isolate;
+      background:
+        linear-gradient(90deg, rgba(14, 12, 8, 0.82), rgba(14, 12, 8, 0.46) 48%, rgba(14, 12, 8, 0.16)),
+        url("assets/chess-elo-hero.png") center / cover no-repeat;
+      color: var(--white);
+      padding: 36px clamp(20px, 5vw, 72px) 52px;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 18vh;
+      background: linear-gradient(0deg, var(--paper), rgba(247, 244, 236, 0));
+      z-index: -1;
+    }
+
+    .hero-content {
+      width: min(920px, 100%);
+      padding-bottom: 12px;
+    }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      color: #f3d56b;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3 {
+      line-height: 1.08;
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      font-size: clamp(2.45rem, 6vw, 5.8rem);
+      max-width: 840px;
+    }
+
+    .hero p {
+      max-width: 720px;
+      margin: 20px 0 0;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: clamp(1.02rem, 1.7vw, 1.28rem);
+    }
+
+    main {
+      padding: 0 clamp(18px, 4vw, 56px) 64px;
+    }
+
+    .section {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: 58px 0 0;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(280px, 1.2fr);
+      gap: 28px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    h2 {
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+    }
+
+    .rating-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .rating-panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-top {
+      min-height: 132px;
+      padding: 22px;
+      color: var(--white);
+      display: grid;
+      align-content: space-between;
+      background: var(--dark);
+    }
+
+    .panel-top.master {
+      background: linear-gradient(135deg, #234e52, #11110f);
+    }
+
+    .panel-top.im {
+      background: linear-gradient(135deg, #873626, #11110f);
+    }
+
+    .panel-top.elite {
+      background: linear-gradient(135deg, #826317, #11110f);
+    }
+
+    .rating {
+      font-size: 2.7rem;
+      font-weight: 850;
+      line-height: 1;
+    }
+
+    .label {
+      font-size: 0.88rem;
+      opacity: 0.85;
+      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+
+    .panel-body {
+      padding: 22px;
+    }
+
+    .panel-body h3 {
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+    }
+
+    .panel-body p {
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+
+    .compact-list {
+      display: grid;
+      gap: 11px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .compact-list li {
+      border-top: 1px solid var(--line);
+      padding-top: 11px;
+    }
+
+    .compact-list strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .comparison {
+      overflow-x: auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 18px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      color: var(--white);
+      background: var(--dark);
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td:first-child {
+      font-weight: 800;
+      color: var(--ink);
+      width: 190px;
+    }
+
+    .pathways {
+      display: grid;
+      gap: 18px;
+    }
+
+    .pathway {
+      display: grid;
+      grid-template-columns: 190px minmax(0, 1fr);
+      gap: 24px;
+      padding: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .pathway h3 {
+      font-size: 1.45rem;
+      margin-bottom: 8px;
+    }
+
+    .pathway .goal {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(46, 111, 106, 0.12);
+      color: #245955;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .step {
+      border-left: 4px solid var(--accent-2);
+      padding-left: 14px;
+    }
+
+    .step:nth-child(2) {
+      border-color: var(--accent);
+    }
+
+    .step:nth-child(3) {
+      border-color: var(--accent-3);
+    }
+
+    .step:nth-child(4) {
+      border-color: var(--dark);
+    }
+
+    .step strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .step span {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .training-band {
+      display: grid;
+      grid-template-columns: minmax(260px, 0.78fr) minmax(0, 1.22fr);
+      gap: 30px;
+      align-items: stretch;
+      background: #171714;
+      color: var(--white);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .training-copy {
+      padding: 32px;
+    }
+
+    .training-copy p {
+      color: rgba(255, 255, 255, 0.76);
+      margin: 14px 0 0;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .week-item {
+      background: #23231f;
+      min-height: 150px;
+      padding: 22px;
+    }
+
+    .week-item strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #f3d56b;
+    }
+
+    .week-item p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .note {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 920px) {
+      .section-head,
+      .rating-grid,
+      .pathway,
+      .training-band,
+      .steps {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: 76vh;
+        background-position: center;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .hero {
+        min-height: 72vh;
+        padding: 28px 20px 44px;
+      }
+
+      .rating {
+        font-size: 2.25rem;
+      }
+
+      .pathway,
+      .training-copy,
+      .week-item {
+        padding: 20px;
+      }
+
+      .week-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-content">
+      <p class="eyebrow">Chess Improvement Guide</p>
+      <h1>2200 vs 2400 vs 2800 Elo</h1>
+      <p>
+        A practical comparison of how strong players think, where each level usually loses points,
+        and what work matters most to move toward the next rating band.
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="section-head">
+        <h2>The Main Difference</h2>
+        <p>
+          The gap is not just more calculation. As rating rises, the player makes fewer unforced errors,
+          prepares more seriously, evaluates positions more accurately, and converts advantages with less drama.
+          Exact meanings vary between FIDE, national, and online ratings, but the skill pattern is similar.
+        </p>
+      </div>
+
+      <div class="rating-grid">
+        <article class="rating-panel">
+          <div class="panel-top master">
+            <div class="rating">2200</div>
+            <div class="label">Strong Master Level</div>
+          </div>
+          <div class="panel-body">
+            <h3>What the player can do</h3>
+            <p>Understands plans, calculates well in familiar positions, and punishes obvious tactical mistakes.</p>
+            <ul class="compact-list">
+              <li><strong>Main weakness</strong>Inconsistent depth: misses quiet resources, defensive ideas, and long forcing lines.</li>
+              <li><strong>Typical result pattern</strong>Beats weaker players often, but drops points from one bad decision or poor conversion.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="rating-panel">
+          <div class="panel-top im">
+            <div class="rating">2400</div>
+            <div class="label">International Master Strength</div>
+          </div>
+          <div class="panel-body">
+            <h3>What the player can do</h3>
+            <p>Has stronger opening files, cleaner calculation habits, better endgame technique, and a more reliable practical sense.</p>
+            <ul class="compact-list">
+              <li><strong>Main weakness</strong>Still struggles against elite preparation, unusual defensive resources, and positions needing exact timing.</li>
+              <li><strong>Typical result pattern</strong>Plays high-quality chess, but elite players squeeze small inaccuracies for many moves.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="rating-panel">
+          <div class="panel-top elite">
+            <div class="rating">2800</div>
+            <div class="label">World Elite Level</div>
+          </div>
+          <div class="panel-body">
+            <h3>What the player can do</h3>
+            <p>Combines world-class calculation, opening depth, endgame precision, psychological resilience, and tournament consistency.</p>
+            <ul class="compact-list">
+              <li><strong>Main weakness</strong>The margin is tiny: fatigue, preparation leaks, and one inaccurate decision can decide an event.</li>
+              <li><strong>Typical result pattern</strong>Rarely collapses, converts small edges, and saves difficult positions that most players lose.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Side-by-Side Comparison</h2>
+        <p>
+          A 2200 often knows the right idea. A 2400 chooses it more reliably under pressure.
+          A 2800 knows when the normal idea is slightly wrong and finds the exception.
+        </p>
+      </div>
+
+      <div class="comparison">
+        <table>
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th>2200 Elo</th>
+              <th>2400 Elo</th>
+              <th>2800 Elo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Opening</td>
+              <td>Good repertoire, but may know ideas more than exact move orders.</td>
+              <td>Structured files, prepared sidelines, and clearer plans after the opening.</td>
+              <td>Deep preparation, engine-tested surprises, and opponent-specific choices.</td>
+            </tr>
+            <tr>
+              <td>Calculation</td>
+              <td>Strong in tactical positions, less stable in quiet or defensive positions.</td>
+              <td>More disciplined candidate moves and fewer missed defensive resources.</td>
+              <td>Calculates deeply while also pruning bad lines with exceptional accuracy.</td>
+            </tr>
+            <tr>
+              <td>Evaluation</td>
+              <td>Can misjudge compensation, pawn structures, or long-term piece activity.</td>
+              <td>Usually understands dynamic and static factors correctly.</td>
+              <td>Feels tiny changes in king safety, coordination, timing, and endgame transitions.</td>
+            </tr>
+            <tr>
+              <td>Endgame</td>
+              <td>Knows many fundamentals but may convert slowly or defend passively.</td>
+              <td>Technically reliable and better at simplifying into favorable endings.</td>
+              <td>Extremely precise; turns small edges into wins and worse endings into draws.</td>
+            </tr>
+            <tr>
+              <td>Practical Play</td>
+              <td>Can overpress, rush, or relax after getting a good position.</td>
+              <td>Better clock handling and risk management.</td>
+              <td>Elite pressure: creates problems every move and rarely gives free counterplay.</td>
+            </tr>
+            <tr>
+              <td>Training</td>
+              <td>Needs focused error correction and more serious game review.</td>
+              <td>Needs professional-level preparation, sparring, and sharper specialization.</td>
+              <td>Needs a full team approach: seconds, physical routine, psychology, and prep security.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>How To Move Up</h2>
+        <p>
+          The next level comes from removing the most expensive repeated errors. Study should be based on your own games,
+          not only books, videos, or puzzle streaks.
+        </p>
+      </div>
+
+      <div class="pathways">
+        <article class="pathway">
+          <div>
+            <h3>2200 to 2400</h3>
+            <span class="goal">Goal: reliability</span>
+          </div>
+          <div class="steps">
+            <div class="step">
+              <strong>Audit losses</strong>
+              <span>Classify every serious-game loss: opening issue, calculation miss, evaluation error, time trouble, or endgame technique.</span>
+            </div>
+            <div class="step">
+              <strong>Train calculation</strong>
+              <span>Use hard positions with no moving pieces. Write candidate moves, calculate, then compare with engine and master games.</span>
+            </div>
+            <div class="step">
+              <strong>Fix endings</strong>
+              <span>Master rook endings, opposite-color bishop endings, pawn races, fortress ideas, and conversion of extra pawn positions.</span>
+            </div>
+            <div class="step">
+              <strong>Build a repertoire</strong>
+              <span>Know move orders, model games, typical pawn breaks, and what endgames your openings usually create.</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="pathway">
+          <div>
+            <h3>2400 to 2600+</h3>
+            <span class="goal">Goal: professional sharpness</span>
+          </div>
+          <div class="steps">
+            <div class="step">
+              <strong>Specialize openings</strong>
+              <span>Prepare forcing lines deeply, but also maintain playable backup systems when opponents dodge your main prep.</span>
+            </div>
+            <div class="step">
+              <strong>Upgrade defense</strong>
+              <span>Practice saving worse positions. Stronger players win many rating points by refusing to lose bad games.</span>
+            </div>
+            <div class="step">
+              <strong>Play stronger events</strong>
+              <span>Seek tournaments where you regularly face titled players who punish small inaccuracies.</span>
+            </div>
+            <div class="step">
+              <strong>Use coaching feedback</strong>
+              <span>A good coach or training partner can identify blind spots faster than self-study alone.</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="pathway">
+          <div>
+            <h3>2800 to #1 Contender</h3>
+            <span class="goal">Goal: edge creation</span>
+          </div>
+          <div class="steps">
+            <div class="step">
+              <strong>Protect preparation</strong>
+              <span>Use fresh files, secure analysis workflow, and opponent-specific preparation without becoming predictable.</span>
+            </div>
+            <div class="step">
+              <strong>Optimize energy</strong>
+              <span>Physical condition, sleep, travel routine, and recovery become part of competitive strength.</span>
+            </div>
+            <div class="step">
+              <strong>Refine match strategy</strong>
+              <span>Prepare not just moves, but risk profiles, time-control choices, and psychological pressure points.</span>
+            </div>
+            <div class="step">
+              <strong>Convert tiny edges</strong>
+              <span>The difference is often half a tempo, a better endgame transition, or a practical problem set at the right moment.</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="training-band">
+        <div class="training-copy">
+          <h2>Weekly Work Template</h2>
+          <p>
+            Use the same structure at every level, but increase difficulty and precision as the rating rises.
+            The most important rule: review your own serious games before adding more study material.
+          </p>
+        </div>
+        <div class="week-grid">
+          <div class="week-item">
+            <strong>2 sessions: calculation</strong>
+            <p>Hard positions, written lines, no guessing, full post-check with engine and notes.</p>
+          </div>
+          <div class="week-item">
+            <strong>2 sessions: opening files</strong>
+            <p>Refresh main lines, add model games, and test positions from the resulting middlegames.</p>
+          </div>
+          <div class="week-item">
+            <strong>1 session: endgames</strong>
+            <p>Practice technical positions against an engine or training partner until conversion is automatic.</p>
+          </div>
+          <div class="week-item">
+            <strong>1 session: game review</strong>
+            <p>Annotate without engine first, then use the engine to find what your thinking missed.</p>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        Tip: a player trying to improve from 2200 should measure blunder reduction. A 2400 should measure preparation quality and defensive resistance.
+        A 2800 should measure event performance, freshness of ideas, and consistency under elite pressure.
+      </p>
+    </section>
+  </main>
+</body>
+</html>
